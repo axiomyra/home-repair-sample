@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Home repair assistant, a sample by Axiomyra</title>
+<style>
+@font-face { font-family: Park; src: url(fonts/NationalPark-Bold.ttf); font-weight: 700; font-display: swap; }
+:root { --board: #9cc3d5; --hole: #90b9cc; --ink: #10293a; --paint: #f4fafc; --tool: #d8322a; --chat: #ffffff; --mine: #10293a; --theirs: #e4eef3; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); font: 17px/1.5 "Segoe UI", system-ui, sans-serif; background: var(--board) radial-gradient(circle, var(--hole) 3px, transparent 3.6px) 0 0 / 36px 36px; }
+main { max-width: 1120px; margin: 0 auto; padding: 40px 24px 56px; display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 1fr); gap: 36px 56px; align-items: start; }
+h1, h2, .big { font-family: Park, "Segoe UI", sans-serif; font-weight: 700; line-height: 1.08; letter-spacing: -.01em; margin: 0; text-wrap: balance; }
+header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px 48px; }
+header > div { max-width: 660px; }
+h1 { font-size: clamp(34px, 5vw, 56px); }
+header p { margin: 12px 0 0; font-size: 19px; max-width: 56ch; }
+label.own { font-weight: 600; font-size: 15px; }
+label.own input { display: block; margin-top: 6px; width: 260px; max-width: 100%; }
+input { font: inherit; color: inherit; background: #fff; border: 2px solid var(--ink); border-radius: 8px; padding: 10px 12px; min-width: 0; }
+button, .go { font: inherit; font-weight: 600; cursor: pointer; border-radius: 8px; border: 2px solid var(--ink); background: #fff; color: var(--ink); padding: 8px 14px; min-height: 44px; }
+button:hover, .go:hover { background: var(--theirs); }
+:focus-visible { outline: 3px solid var(--tool); outline-offset: 2px; }
+
+/* the customer's side */
+.chat { background: var(--chat); border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; height: 620px; box-shadow: 0 10px 0 rgba(16, 41, 58, .22); }
+.top { background: var(--ink); color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.top h2 { font-size: 21px; overflow-wrap: anywhere; } .top time { flex: none; }
+.mini { display: none; }
+.log { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+.log p { margin: 0; padding: 9px 13px; border-radius: 14px; max-width: 86%; white-space: pre-wrap; overflow-wrap: anywhere; }
+.log .them { background: var(--theirs); align-self: flex-start; border-bottom-left-radius: 3px; }
+.log .me { background: var(--mine); color: #fff; align-self: flex-end; border-bottom-right-radius: 3px; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 12px; }
+form { display: flex; gap: 8px; padding: 12px 18px 18px; border-top: 1px solid #d3e0e7; }
+form input { flex: 1; } form button { background: var(--ink); color: #fff; } form button:hover { background: #1f465f; }
+
+/* the owner's side: painted outlines that fill when a detail arrives */
+.board h2 { font-size: 30px; }
+.board > p { margin: 6px 0 20px; max-width: 52ch; }
+.hooks { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.hooks li { display: grid; grid-template-columns: 84px 1fr; gap: 20px; align-items: center; min-height: 72px; }
+svg { width: 84px; height: 72px; overflow: visible; }
+svg path { fill: transparent; stroke: var(--paint); stroke-width: 3.5; stroke-linejoin: round; fill-rule: evenodd; }
+.full svg path { fill: var(--tool); stroke: var(--ink); stroke-width: 2; }
+.full svg { animation: hang .45s cubic-bezier(.3, 1.6, .5, 1); transform-origin: 50% 0; }
+@keyframes hang { from { transform: translateY(-14px) rotate(-14deg); } }
+.hooks span { display: block; font-size: 15px; }
+.hooks .big { font-size: 27px; overflow-wrap: anywhere; }
+.hooks li:not(.full) .big { font-family: inherit; font-weight: 400; font-size: 17px; line-height: 1.4; letter-spacing: 0; }
+.urgent { background: var(--tool); color: #fff; padding: 10px 14px; border-radius: 8px; font-weight: 600; margin: 0 0 16px !important; }
+.send { margin-top: 24px; background: var(--paint); border-radius: 12px; padding: 20px; }
+.send pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0 16px; }
+.send div { display: flex; flex-wrap: wrap; gap: 10px; }
+.go { display: inline-flex; align-items: center; text-decoration: none; background: var(--ink); color: #fff; } .go:hover { background: #1f465f; }
+footer { grid-column: 1 / -1; font-size: 16px; } footer p { max-width: 74ch; } footer p { margin: 0 0 8px; } a { color: inherit; }
+[hidden] { display: none !important; }
+@media (max-width: 860px) {
+  main { grid-template-columns: minmax(0, 1fr); padding: 24px 16px 40px; gap: 26px; }
+  .chat { height: min(600px, 84vh); }
+  .mini { display: flex; gap: 14px; padding: 10px 18px; background: var(--board); } .mini svg { width: 34px; height: 29px; } .mini svg path { stroke-width: 5; } .mini .full svg path { stroke-width: 3; }
+}
+@media (prefers-reduced-motion: reduce) { .full svg { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>It is 11:40 at night and a customer's AC is leaking</h1>
+      <p>You are asleep. Play the customer: tap a button or type a message, and watch the job card fill in.</p>
+    </div>
+    <label class="own">Try it with your company's name
+      <input id="own" maxlength="40" placeholder="Sample Repairs" autocomplete="off">
+    </label>
+  </header>
+
+  <section class="chat" aria-label="What the customer sees">
+    <div class="top"><h2 id="who">Sample Repairs</h2><time>11:40 pm</time></div>
+    <div class="mini" id="mini" aria-hidden="true"></div>
+    <div class="log" id="log" role="log" aria-live="polite" tabindex="0" aria-label="Messages"></div>
+    <div class="opts" id="opts"></div>
+    <form id="form"><input id="text" aria-label="Your message" placeholder="Type like a customer" autocomplete="off" maxlength="300"><button>Send</button></form>
+  </section>
+
+  <section class="board" aria-label="What the owner gets">
+    <h2>What you wake up to</h2>
+    <p id="hint">Each outline fills when the customer gives that detail.</p>
+    <p class="urgent" id="urgent" hidden>Urgent: the customer described a danger.</p>
+    <ul class="hooks" id="hooks"></ul>
+    <div class="send" id="send" hidden>
+      <strong>The message, ready for WhatsApp</strong>
+      <pre id="msg"></pre>
+      <div><a class="go" id="wa" target="_blank" rel="noopener noreferrer">Open in WhatsApp</a><button id="copy" type="button">Copy message</button></div>
+    </div>
+  </section>
+
+  <footer>
+    <p><strong>This is a sample, not a client project.</strong> The company, prices, hours and areas are made up. The assistant follows a script, so it only answers what it has been given. Anything else goes to a person.</p>
+    <p>Nothing you type here is saved or sent. If you press "Open in WhatsApp", the message opens there and you choose who gets it. On a real site it would open a chat with your number.</p>
+    <p>Made by Axiomyra. Questions: <a href="mailto:axiomyra@gmail.com">axiomyra@gmail.com</a></p>
+  </footer>
+</main>
+<script src="assistant.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const HOOKS = [
+  ['trade', 'Job', 'What needs fixing', 'M47 5a15 15 0 0 0-19 19L7 45a7 7 0 0 0 10 10l21-21A15 15 0 0 0 57 15l-9 9-8-2-2-8z'],
+  ['problem', 'Problem', 'What is wrong', 'M4 22h30l11-9h13v38H45l-11-9H4zM14 28v8h10v-8z'],
+  ['area', 'Area', 'Where to go', 'M3 14h36v8h11l11 12v14h-6a7 7 0 0 1-14 0H23a7 7 0 0 1-14 0H3zM44 27v8h11l-7-8z'],
+  ['time', 'When', 'When to come', 'M32 4a28 28 0 1 1 0 56 28 28 0 0 1 0-56zM29 16v19l13 9 4-5-11-7V16z'],
+  ['name', 'Customer', 'Who to ask for', 'M4 32 22 10h34a4 4 0 0 1 4 4v36a4 4 0 0 1-4 4H22zM21 27a5 5 0 1 0 0 10 5 5 0 0 0 0-10z'],
+];
+const icon = (d) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 64 64'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const rows = {}, minis = {};
+for (const [key, label, empty, d] of HOOKS) {
+  const li = el('li'), box = el('div'), value = el('div', 'big', empty); box.append(el('span', '', label), value); li.append(icon(d), box); $('hooks').append(li); rows[key] = { li, value, empty };
+  const m = el('div'); m.append(icon(d)); $('mini').append(m); minis[key] = m;
+}
+let bot, timer;
+function show(r, instant) {
+  $('opts').replaceChildren();
+  const lines = [...r.say]; clearTimeout(timer);
+  const next = () => {
+    if (lines.length) { $('log').append(el('p', 'them', lines.shift())); $('log').scrollTop = 1e6; timer = setTimeout(next, instant ? 0 : 320); return; }
+    for (const o of r.options) { const b = el('button', '', o); b.type = 'button'; b.onclick = () => { $('log').focus({ preventScroll: true }); say(o); }; $('opts').append(b); }
+    $('log').scrollTop = 1e6;
+  };
+  next(); paint(r);
+}
+function paint({ job, done }) {
+  for (const [key] of HOOKS) { const { li, value, empty } = rows[key], v = job[key]; if (value.textContent !== (v || empty)) value.textContent = v || empty; li.classList.toggle('full', !!v); minis[key].classList.toggle('full', !!v); }
+  $('urgent').hidden = !job.urgent; $('send').hidden = !done;
+  $('hint').textContent = done ? 'All the details, without waking anyone.' : 'Each outline fills when the customer gives that detail.';
+  if (done) { const m = jobMessage(job); $('msg').textContent = m; $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(m); $('copy').textContent = 'Copy message'; }
+}
+function say(t) { if (/^start again$/i.test(t.trim())) return begin(); $('log').append(el('p', 'me', t)); show(bot.send(t)); }
+function begin() { const company = $('own').value.trim() || CONFIG.company; $('who').textContent = company; bot = createAssistant({ ...CONFIG, company }); $('log').replaceChildren(); show(bot.start(), true); }
+$('form').onsubmit = (e) => { e.preventDefault(); const t = $('text').value.trim(); if (!t) return; $('text').value = ''; say(t); };
+$('own').onchange = begin; $('own').oninput = () => { $('who').textContent = $('own').value.trim() || CONFIG.company; };
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText($('msg').textContent); $('copy').textContent = 'Copied'; } catch { getSelection().selectAllChildren($('msg')); $('copy').textContent = 'Text selected, press Ctrl+C'; } };
+$('own').value = (new URLSearchParams(location.search).get('name') || '').slice(0, 40);
+begin();
+</script>
+</body>
+</html>
